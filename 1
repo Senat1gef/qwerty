@@ -1,0 +1,137 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+def open_main_window():
+    main = tk.Toplevel()
+    main.title("ИС Строительство и недвижимость")
+    main.geometry("650x450")
+
+    notebook = ttk.Notebook(main)
+    notebook.pack(expand=True, fill="both")
+
+    project_frame = ttk.Frame(notebook)
+    notebook.add(project_frame, text="Проекты строительства")
+
+    project_table = ttk.Treeview(
+        project_frame,
+        columns=("id", "name", "status"),
+        show="headings"
+    )
+    project_table.heading("id", text="ID")
+    project_table.heading("name", text="Название проекта")
+    project_table.heading("status", text="Статус")
+    project_table.pack(expand=True, fill="both", pady=10)
+
+    entry_project_name = tk.Entry(project_frame)
+    entry_project_name.pack(pady=2)
+
+    entry_project_status = tk.Entry(project_frame)
+    entry_project_status.pack(pady=2)
+
+    def add_project():
+        if entry_project_name.get() and entry_project_status.get():
+            project_table.insert(
+                "", "end",
+                values=(
+                    len(project_table.get_children()) + 1,
+                    entry_project_name.get(),
+                    entry_project_status.get()
+                )
+            )
+            entry_project_name.delete(0, tk.END)
+            entry_project_status.delete(0, tk.END)
+
+    def delete_project():
+        if project_table.selection():
+            project_table.delete(project_table.selection())
+        else:
+            messagebox.showwarning("Ошибка", "Выберите проект")
+
+    tk.Button(project_frame, text="Добавить", command=add_project).pack(pady=2)
+    tk.Button(project_frame, text="Удалить", command=delete_project).pack(pady=2)
+
+    rent_frame = ttk.Frame(notebook)
+    notebook.add(rent_frame, text="Аренда недвижимости")
+
+    rent_table = ttk.Treeview(
+        rent_frame,
+        columns=("id", "object", "tenant"),
+        show="headings"
+    )
+    rent_table.heading("id", text="ID")
+    rent_table.heading("object", text="Объект")
+    rent_table.heading("tenant", text="Арендатор")
+    rent_table.pack(expand=True, fill="both", pady=10)
+
+    entry_object = tk.Entry(rent_frame)
+    entry_object.pack(pady=2)
+
+    entry_tenant = tk.Entry(rent_frame)
+    entry_tenant.pack(pady=2)
+
+    def add_rent():
+        if entry_object.get() and entry_tenant.get():
+            rent_table.insert(
+                "", "end",
+                values=(
+                    len(rent_table.get_children()) + 1,
+                    entry_object.get(),
+                    entry_tenant.get()
+                )
+            )
+            entry_object.delete(0, tk.END)
+            entry_tenant.delete(0, tk.END)
+
+    def delete_rent():
+        if rent_table.selection():
+            rent_table.delete(rent_table.selection())
+        else:
+            messagebox.showwarning("Ошибка", "Выберите объект")
+
+    tk.Button(rent_frame, text="Добавить", command=add_rent).pack(pady=2)
+    tk.Button(rent_frame, text="Удалить", command=delete_rent).pack(pady=2)
+
+    def open_report():
+        report = tk.Toplevel(main)
+        report.title("Отчёт")
+        report.geometry("300x200")
+
+        tk.Label(report, text="Сводная информация",
+                 font=("Arial", 12, "bold")).pack(pady=10)
+
+        tk.Label(
+            report,
+            text=f"Количество проектов: {len(project_table.get_children())}"
+        ).pack(pady=5)
+
+        tk.Label(
+            report,
+            text=f"Объектов в аренде: {len(rent_table.get_children())}"
+        ).pack(pady=5)
+
+    tk.Button(main, text="Открыть отчёт", command=open_report).pack(pady=5)
+
+def login():
+    if login_entry.get() == "admin" and password_entry.get() == "1234":
+        messagebox.showinfo("Успех", "Вход выполнен")
+        open_main_window()
+    else:
+        messagebox.showerror("Ошибка", "Неверный логин или пароль")
+
+root = tk.Tk()
+root.title("Авторизация")
+root.geometry("300x200")
+
+tk.Label(root, text="Вход в систему", font=("Arial", 12, "bold")).pack(pady=10)
+
+tk.Label(root, text="Логин").pack()
+login_entry = tk.Entry(root)
+login_entry.pack()
+
+tk.Label(root, text="Пароль").pack()
+password_entry = tk.Entry(root, show="*")
+password_entry.pack()
+
+tk.Button(root, text="Войти", command=login).pack(pady=15)
+
+root.mainloop()
